@@ -1,0 +1,24 @@
+# LSTM 七言古诗生成 - 依赖库
+# =====================================
+# GPU 版 PyTorch (CUDA 12.1)
+# 安装方式:
+#   pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
+# 或查看官网获取对应CUDA版本: https://pytorch.org/get-started/locally/
+# =====================================
+
+torch>=2.5.0
+torchvision
+torchaudio
+
+# 词向量训练
+gensim>=4.0.0
+
+# 可视化
+matplotlib>=3.0.0
+tensorboard>=2.10.0
+
+# protobuf 版本锁定 (兼容 tensorboard)
+protobuf>=3.19.0,<=3.20.0
+
+# 数值计算
+numpy>=1.20.0

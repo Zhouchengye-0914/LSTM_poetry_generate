@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+dist/
+build/
+*.egg
+
+# 虚拟环境
+.venv/
+venv/
+env/
+
+# 模型文件 (体积大)
+checkpoints/*.pkl
+checkpoints/*.pt
+checkpoints/*.bin
+
+# 处理后数据
+data/processed/*.pkl
+
+# 训练产物
+*.png
+logs/
+assets/training_metrics.png
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Jupyter
+.ipynb_checkpoints/
+
+# 环境变量
+.env
