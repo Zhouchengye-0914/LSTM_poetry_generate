@@ -1,6 +1,7 @@
+from pathlib import Path
+
 import numpy as np
 import torch
-import matplotlib.pyplot as plt
 
 
 def set_seed(seed=42):
@@ -14,6 +15,8 @@ def set_seed(seed=42):
 
 def plot_metrics(loss_values, perplexity_values, val_loss_values=None, save_path="assets/training_metrics.png"):
     """绘制训练指标曲线"""
+    import matplotlib.pyplot as plt
+
     plt.figure(figsize=(18, 5))
 
     plt.subplot(1, 3, 1)
@@ -43,6 +46,8 @@ def plot_metrics(loss_values, perplexity_values, val_loss_values=None, save_path
         plt.grid(True, alpha=0.3)
 
     plt.tight_layout()
-    plt.savefig(save_path, dpi=150, bbox_inches='tight')
+    path = Path(save_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    plt.savefig(path, dpi=150, bbox_inches='tight')
+    plt.close()
     print(f'✓ 训练曲线已保存至 {save_path}')
-    plt.show()

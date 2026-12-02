@@ -2,21 +2,14 @@
 快速训练脚本 - 使用优化后的参数进行训练
 """
 import torch
-import sys
-import warnings
-
-warnings.filterwarnings("ignore", category=FutureWarning)
 
 from configs import Config
 from src.utils import set_seed
 from src.train import train_model, generate_poetry_auto, generate_poetry_acrostic
 
-torch.backends.cudnn.benchmark = True
-torch.backends.cudnn.enabled = True
-set_seed(42)
-
-
 def main():
+    torch.backends.cudnn.benchmark = torch.cuda.is_available()
+    set_seed(42)
     print("=" * 60)
     print("GPU 检测")
     print("=" * 60)
@@ -30,15 +23,7 @@ def main():
     print("=" * 60)
 
     # 快速测试参数（用于快速验证代码是否正常运行）
-    quick_params = Config.to_dict().copy()
-    quick_params.update({
-        "batch_size": 32,
-        "epochs": 10,
-        "lr": 0.002,
-        "hidden_num": 128,
-        "embedding_num": 128,
-        "train_num": 500
-    })
+    quick_params = Config.to_dict(quick=True)
 
     # 完整训练参数
     full_params = Config.to_dict()
@@ -63,7 +48,7 @@ def main():
         hidden_num = int(input("隐藏层大小 (128/256/512): ").strip() or "256")
         batch_size = int(input("批量大小 (32/64/128): ").strip() or "64")
 
-        params = Config.to_dict().copy()
+        params = Config.to_dict()
         params.update({
             "batch_size": batch_size,
             "epochs": epochs,

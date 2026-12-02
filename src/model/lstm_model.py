@@ -1,4 +1,3 @@
-import torch
 import torch.nn as nn
 
 
@@ -25,37 +24,18 @@ class PoetryLSTM(nn.Module):
         self.linear = nn.Linear(hidden_num, word_size)
         self.cross_entropy = nn.CrossEntropyLoss()
 
-        self._compiled = False
-
-    def maybe_compile(self):
-        """尝试使用torch.compile加速"""
-        if self._compiled:
-            return
-        if hasattr(torch, 'compile') and self.device == "cuda":
-            try:
-                print("⚡ 启用 torch.compile 加速...")
-                self.lstm = torch.compile(self.lstm, mode="reduce-overhead")
-                self._compiled = True
-            except Exception as e:
-                print(f"⚠ torch.compile 不可用: {e}")
-
     def _init_hidden(self, batch_size):
-        return (
-            torch.zeros(2, batch_size, self.hidden_num, device=self.device, dtype=torch.float32),
-            torch.zeros(2, batch_size, self.hidden_num, device=self.device, dtype=torch.float32)
-        )
+        shape = (self.lstm.num_layers, batch_size, self.lstm.hidden_size)
+        weight = self.lstm.weight_ih_l0
+        return weight.new_zeros(shape), weight.new_zeros(shape)
 
     def forward(self, xs_embedding, h_0=None, c_0=None):
-        batch_size = xs_embedding.shape[0]
-        if h_0 is None or c_0 is None:
-            h_0, c_0 = self._init_hidden(batch_size)
+        device = self.lstm.weight_ih_l0.device
+        if xs_embedding.device != device:
+            xs_embedding = xs_embedding.to(device, non_blocking=True)
 
-        if xs_embedding.device != self.device:
-            xs_embedding = xs_embedding.to(self.device, non_blocking=True)
-
-        hidden, (h_0, c_0) = self.lstm(xs_embedding, (h_0, c_0))
+        state = (h_0, c_0) if h_0 is not None and c_0 is not None else None
+        hidden, state = self.lstm(xs_embedding, state)
         hidden_drop = self.dropout(hidden)
         hidden_flatten = self.flatten(hidden_drop)
-        pre = self.linear(hidden_flatten)
-
-        return pre, (h_0, c_0)
+        return self.linear(hidden_flatten), state
